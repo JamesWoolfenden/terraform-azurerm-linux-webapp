@@ -1,0 +1,32 @@
+suppressions:
+  - policy_id: HLD_AZ_082
+    resource_id: azurerm_storage_account.mounts
+    reason: "App Service Azure Files/Blob path mounts (storage_account block) only authenticate with the storage account access key, so shared key auth must stay enabled for the mount used by this example."
+
+  - policy_id: HLD_AZ_085
+    resource_id: azurerm_storage_account.mounts
+    reason: "Example fixture for the storage mount. A customer-managed key needs a Key Vault, key and access policy, which is out of scope for a web app module example; Microsoft-managed keys with infrastructure encryption are used."
+
+  - policy_id: HLD_AZ_200
+    resource_id: azurerm_storage_account.mounts
+    reason: "Example fixture for the storage mount. Public network access is disabled and network rules default to Deny; a private endpoint and private DNS zone are deployment-specific and out of scope for the module example."
+
+  - policy_id: HLD_TF_026
+    resource_id: module.linux-webapp
+    reason: "The example intentionally calls the module under test via the relative path ../../ so it always exercises the working tree."
+
+  - policy_id: HLD_TF_050
+    resource_id: module.linux-webapp.var.cors_support_credentials
+    reason: "False positive: cors_support_credentials is a bool that toggles the CORS Access-Control-Allow-Credentials header, it holds no secret. holden matches on the word 'credentials' in the name."
+
+  - policy_id: HLD_TF_063_HIGH
+    resource_id: module.linux-webapp.azurerm_linux_web_app.this
+    reason: "By design: the module exposes every security-relevant web app attribute as an input, so the resource carries dynamic blocks for optional ip_restriction, cors, storage_account, connection_string, backup, sticky_settings and active_directory_v2. The complexity is the module's interface."
+
+  - policy_id: HLD_TF_063_HIGH
+    resource_id: module.linux-webapp.azurerm_linux_web_app_slot.this
+    reason: "By design: the slot mirrors the main web app's security settings, so it carries the same optional dynamic blocks (see the azurerm_linux_web_app suppression)."
+
+  - policy_id: HLD_TF_077
+    resource_id: workspace
+    reason: "The average is driven by the web app and slot resources, whose dynamic blocks are the module's interface (see HLD_TF_063_HIGH); the example's own resources are flat."
